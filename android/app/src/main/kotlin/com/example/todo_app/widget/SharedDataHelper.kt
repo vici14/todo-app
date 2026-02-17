@@ -18,11 +18,19 @@ data class WidgetStats(
     val pendingCount: Int
 )
 
+data class SprintProgress(
+    val weekStart: String,
+    val targetPomodoros: Int,
+    val completedPomodoros: Int,
+    val progressPercent: Int
+)
+
 data class WidgetData(
     val version: Int,
     val lastUpdated: String,
     val todos: List<TodoItem>,
-    val stats: WidgetStats
+    val stats: WidgetStats,
+    val sprint: SprintProgress?
 )
 
 class SharedDataHelper(private val context: Context) {
@@ -67,11 +75,22 @@ class SharedDataHelper(private val context: Context) {
             pendingCount = statsJson.getInt("pendingCount")
         )
 
+        val sprint = if (json.has("sprint")) {
+            val sprintJson = json.getJSONObject("sprint")
+            SprintProgress(
+                weekStart = sprintJson.getString("weekStart"),
+                targetPomodoros = sprintJson.getInt("targetPomodoros"),
+                completedPomodoros = sprintJson.getInt("completedPomodoros"),
+                progressPercent = sprintJson.getInt("progressPercent")
+            )
+        } else null
+
         return WidgetData(
             version = json.getInt("version"),
             lastUpdated = json.getString("lastUpdated"),
             todos = todos,
-            stats = stats
+            stats = stats,
+            sprint = sprint
         )
     }
 
@@ -83,16 +102,26 @@ class SharedDataHelper(private val context: Context) {
         return getWidgetData()?.stats ?: WidgetStats(0, 0, 0)
     }
 
+    fun getSprintProgress(): SprintProgress? {
+        return getWidgetData()?.sprint
+    }
+
     companion object {
         fun getPlaceholderData(): WidgetData {
             return WidgetData(
-                version = 1,
+                version = 2,
                 lastUpdated = "",
                 todos = listOf(
                     TodoItem("1", "Sample Todo", false, 1, "", null),
                     TodoItem("2", "Another Todo", false, 2, "", null)
                 ),
-                stats = WidgetStats(2, 0, 2)
+                stats = WidgetStats(2, 0, 2),
+                sprint = SprintProgress(
+                    weekStart = "",
+                    targetPomodoros = 20,
+                    completedPomodoros = 8,
+                    progressPercent = 40
+                )
             )
         }
     }

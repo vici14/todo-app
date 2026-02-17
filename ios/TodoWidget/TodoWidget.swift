@@ -24,11 +24,13 @@ struct TodoWidgetProvider: TimelineProvider {
     private func createEntry() -> TodoEntry {
         let todos = SharedDataManager.shared.getTodos()
         let stats = SharedDataManager.shared.getStats()
+        let sprint = SharedDataManager.shared.getSprintProgress()
 
         return TodoEntry(
             date: Date(),
             todos: todos,
-            stats: stats
+            stats: stats,
+            sprint: sprint
         )
     }
 }

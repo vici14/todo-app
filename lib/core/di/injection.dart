@@ -9,8 +9,10 @@ import '../../data/datasources/local/shared_storage.dart';
 import '../../data/datasources/local/todo_local_datasource.dart';
 import '../../data/datasources/remote/todo_remote_datasource.dart';
 import '../../data/repositories/focus_repository_impl.dart';
+import '../../data/repositories/habit_repository_impl.dart';
 import '../../data/repositories/todo_repository_impl.dart';
 import '../../domain/repositories/focus_repository.dart';
+import '../../domain/repositories/habit_repository.dart';
 import '../../domain/repositories/todo_repository.dart';
 import '../../domain/usecases/add_todo.dart';
 import '../../domain/usecases/delete_todo.dart';
@@ -75,6 +77,10 @@ Future<void> configureDependencies() async {
 
   getIt.registerLazySingleton<FocusRepository>(
     () => FocusRepositoryImpl(getIt<AppDatabase>(), getIt<Uuid>()),
+  );
+
+  getIt.registerLazySingleton<HabitRepository>(
+    () => HabitRepositoryImpl(getIt<AppDatabase>(), getIt<Uuid>()),
   );
 
   // Use Cases

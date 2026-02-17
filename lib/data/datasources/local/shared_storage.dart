@@ -5,7 +5,40 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../domain/entities/sprint.dart';
 import '../../../domain/entities/todo.dart';
+
+/// Data class for passing sprint progress to widgets.
+class SprintWidgetData {
+  final String weekStart;
+  final int targetPomodoros;
+  final int completedPomodoros;
+
+  const SprintWidgetData({
+    required this.weekStart,
+    required this.targetPomodoros,
+    required this.completedPomodoros,
+  });
+
+  int get progressPercent => targetPomodoros > 0
+      ? ((completedPomodoros / targetPomodoros) * 100).round()
+      : 0;
+
+  Map<String, dynamic> toJson() => {
+        'weekStart': weekStart,
+        'targetPomodoros': targetPomodoros,
+        'completedPomodoros': completedPomodoros,
+        'progressPercent': progressPercent,
+      };
+
+  factory SprintWidgetData.fromSprint(Sprint sprint, int completedPomodoros) {
+    return SprintWidgetData(
+      weekStart: sprint.weekStart.toIso8601String(),
+      targetPomodoros: sprint.targetPomodoros,
+      completedPomodoros: completedPomodoros,
+    );
+  }
+}
 
 class SharedWidgetStorage {
   static const String _widgetDataKey = 'widget_todos_data';
@@ -14,8 +47,11 @@ class SharedWidgetStorage {
   static const MethodChannel _channel =
       MethodChannel('com.example.todoapp/widget');
 
-  Future<void> updateWidgetData(List<Todo> todos) async {
-    final data = _buildWidgetData(todos);
+  Future<void> updateWidgetData(
+    List<Todo> todos, {
+    SprintWidgetData? sprint,
+  }) async {
+    final data = _buildWidgetData(todos, sprint: sprint);
     final jsonString = jsonEncode(data);
 
     if (Platform.isIOS) {
@@ -27,13 +63,16 @@ class SharedWidgetStorage {
     await _notifyWidgetRefresh();
   }
 
-  Map<String, dynamic> _buildWidgetData(List<Todo> todos) {
+  Map<String, dynamic> _buildWidgetData(
+    List<Todo> todos, {
+    SprintWidgetData? sprint,
+  }) {
     final pendingTodos =
         todos.where((t) => !t.isCompleted).take(5).toList();
     final completedCount = todos.where((t) => t.isCompleted).length;
 
     return {
-      'version': 1,
+      'version': 2,
       'lastUpdated': DateTime.now().toIso8601String(),
       'todos': pendingTodos
           .map((t) => {
@@ -50,6 +89,7 @@ class SharedWidgetStorage {
         'completedCount': completedCount,
         'pendingCount': todos.length - completedCount,
       },
+      if (sprint != null) 'sprint': sprint.toJson(),
     };
   }
 

@@ -44,12 +44,25 @@ class TodoWidgetProvider : AppWidgetProvider() {
         val dataHelper = SharedDataHelper(context)
         val stats = dataHelper.getStats()
         val todos = dataHelper.getTodos()
+        val sprint = dataHelper.getSprintProgress()
 
         // Set stats text
         views.setTextViewText(
             R.id.widget_stats,
             "${stats.completedCount}/${stats.totalCount} completed"
         )
+
+        // Show/hide sprint progress
+        if (sprint != null) {
+            views.setViewVisibility(R.id.sprint_container, View.VISIBLE)
+            views.setProgressBar(R.id.sprint_progress, 100, sprint.progressPercent, false)
+            views.setTextViewText(
+                R.id.sprint_text,
+                "${sprint.completedPomodoros}/${sprint.targetPomodoros}"
+            )
+        } else {
+            views.setViewVisibility(R.id.sprint_container, View.GONE)
+        }
 
         // Show/hide empty view
         if (todos.isEmpty()) {

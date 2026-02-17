@@ -13,7 +13,7 @@ import 'presentation/bloc/todo_bloc.dart';
 import 'presentation/bloc/todo_event.dart';
 import 'presentation/pages/archive_page.dart';
 import 'presentation/pages/focus_timer_page.dart';
-import 'presentation/pages/home_page.dart';
+import 'presentation/pages/main_shell.dart';
 import 'presentation/pages/settings_page.dart';
 import 'presentation/pages/todo_detail_page.dart';
 import 'presentation/pages/todo_edit_page.dart';
@@ -45,7 +45,7 @@ class _TodoAppState extends State<TodoApp> {
       routes: [
         GoRoute(
           path: '/',
-          builder: (context, state) => const HomePage(),
+          builder: (context, state) => const MainShell(),
         ),
         GoRoute(
           path: '/settings',

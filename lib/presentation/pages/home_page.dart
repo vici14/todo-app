@@ -57,7 +57,7 @@ class _HomePageState extends State<HomePage> {
 
   PreferredSizeWidget _buildAppBar(BuildContext context, bool isSearching) {
     return AppBar(
-      title: isSearching ? _buildSearchField(context) : const Text('Todo App'),
+      title: isSearching ? _buildSearchField(context) : const Text('Tasks'),
       actions: [
         if (!isSearching) ...[
           IconButton(
@@ -77,28 +77,10 @@ class _HomePageState extends State<HomePage> {
               );
             },
           ),
-          BlocBuilder<TodoBloc, TodoState>(
-            builder: (context, state) {
-              return Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: Center(
-                  child: Text(
-                    '${state.completedCount}/${state.totalCount}',
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                ),
-              );
-            },
-          ),
           IconButton(
-            icon: const Icon(Icons.timer_outlined),
-            tooltip: 'Focus Timer',
-            onPressed: () => context.push('/focus'),
-          ),
-          IconButton(
-            icon: const Icon(Icons.settings_outlined),
-            tooltip: 'Settings',
-            onPressed: () => context.push('/settings'),
+            icon: const Icon(Icons.archive_outlined),
+            tooltip: 'Archive',
+            onPressed: () => context.push('/archive'),
           ),
         ] else
           IconButton(

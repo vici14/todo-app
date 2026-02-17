@@ -15,11 +15,24 @@ struct WidgetStats: Codable {
     let pendingCount: Int
 }
 
+struct SprintProgress: Codable {
+    let weekStart: String
+    let targetPomodoros: Int
+    let completedPomodoros: Int
+    let progressPercent: Int
+
+    /// Progress as a fraction (0.0 to 1.0) for SwiftUI progress views.
+    var progressFraction: Double {
+        return Double(progressPercent) / 100.0
+    }
+}
+
 struct WidgetData: Codable {
     let version: Int
     let lastUpdated: String
     let todos: [TodoItem]
     let stats: WidgetStats
+    let sprint: SprintProgress?
 }
 
 class SharedDataManager {
@@ -52,15 +65,25 @@ class SharedDataManager {
         return getWidgetData()?.stats ?? WidgetStats(totalCount: 0, completedCount: 0, pendingCount: 0)
     }
 
+    func getSprintProgress() -> SprintProgress? {
+        return getWidgetData()?.sprint
+    }
+
     static func placeholderData() -> WidgetData {
         return WidgetData(
-            version: 1,
+            version: 2,
             lastUpdated: ISO8601DateFormatter().string(from: Date()),
             todos: [
                 TodoItem(id: "1", title: "Sample Todo", isCompleted: false, priority: 1, createdAt: "", dueDate: nil),
                 TodoItem(id: "2", title: "Another Todo", isCompleted: false, priority: 2, createdAt: "", dueDate: nil)
             ],
-            stats: WidgetStats(totalCount: 2, completedCount: 0, pendingCount: 2)
+            stats: WidgetStats(totalCount: 2, completedCount: 0, pendingCount: 2),
+            sprint: SprintProgress(
+                weekStart: ISO8601DateFormatter().string(from: Date()),
+                targetPomodoros: 20,
+                completedPomodoros: 8,
+                progressPercent: 40
+            )
         )
     }
 }

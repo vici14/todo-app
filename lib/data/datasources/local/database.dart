@@ -59,14 +59,37 @@ class FocusSessions extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Todos, Subtasks, Sprints, FocusSessions])
+class Habits extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text()();
+  TextColumn get description => text().nullable()();
+  IntColumn get weeklyTarget => integer().withDefault(const Constant(3))();
+  BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class HabitCompletions extends Table {
+  TextColumn get id => text()();
+  TextColumn get habitId => text().references(Habits, #id)();
+  DateTimeColumn get completedAt => dateTime()();
+  TextColumn get note => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [Todos, Subtasks, Sprints, FocusSessions, Habits, HabitCompletions])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -85,6 +108,10 @@ class AppDatabase extends _$AppDatabase {
             await migrator.addColumn(todos, todos.estimatedPomodoros);
             await migrator.createTable(sprints);
             await migrator.createTable(focusSessions);
+          }
+          if (from < 5) {
+            await migrator.createTable(habits);
+            await migrator.createTable(habitCompletions);
           }
         },
       );
@@ -288,6 +315,82 @@ class AppDatabase extends _$AppDatabase {
               s.endedAt.isNotNull()))
         .get();
     return sessions.length;
+  }
+
+  // Habit operations
+  Future<List<Habit>> getHabits({bool includeArchived = false}) {
+    final query = select(habits);
+    if (!includeArchived) {
+      query.where((h) => h.isArchived.equals(false));
+    }
+    query.orderBy([(h) => OrderingTerm.asc(h.createdAt)]);
+    return query.get();
+  }
+
+  Stream<List<Habit>> watchHabits({bool includeArchived = false}) {
+    final query = select(habits);
+    if (!includeArchived) {
+      query.where((h) => h.isArchived.equals(false));
+    }
+    query.orderBy([(h) => OrderingTerm.asc(h.createdAt)]);
+    return query.watch();
+  }
+
+  Future<Habit?> getHabitById(String id) {
+    return (select(habits)..where((h) => h.id.equals(id))).getSingleOrNull();
+  }
+
+  Future<void> insertHabit(HabitsCompanion habit) {
+    return into(habits).insert(habit);
+  }
+
+  Future<void> updateHabit(String id, HabitsCompanion habit) {
+    return (update(habits)..where((h) => h.id.equals(id))).write(habit);
+  }
+
+  Future<void> archiveHabit(String id) async {
+    await updateHabit(
+      id,
+      HabitsCompanion(
+        isArchived: const Value(true),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  // HabitCompletion operations
+  Future<List<HabitCompletion>> getCompletionsForHabit(
+    String habitId, {
+    DateTime? from,
+    DateTime? to,
+  }) {
+    final query = select(habitCompletions)..where((c) => c.habitId.equals(habitId));
+    if (from != null) {
+      query.where((c) => c.completedAt.isBiggerOrEqualValue(from));
+    }
+    if (to != null) {
+      query.where((c) => c.completedAt.isSmallerThanValue(to));
+    }
+    query.orderBy([(c) => OrderingTerm.desc(c.completedAt)]);
+    return query.get();
+  }
+
+  Future<int> countCompletionsInRange(String habitId, DateTime start, DateTime end) async {
+    final completions = await (select(habitCompletions)
+          ..where((c) =>
+              c.habitId.equals(habitId) &
+              c.completedAt.isBiggerOrEqualValue(start) &
+              c.completedAt.isSmallerThanValue(end)))
+        .get();
+    return completions.length;
+  }
+
+  Future<void> insertHabitCompletion(HabitCompletionsCompanion completion) {
+    return into(habitCompletions).insert(completion);
+  }
+
+  Future<void> deleteHabitCompletion(String id) {
+    return (delete(habitCompletions)..where((c) => c.id.equals(id))).go();
   }
 }
 

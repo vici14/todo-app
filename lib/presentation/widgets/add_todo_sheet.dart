@@ -58,10 +58,11 @@ class _AddTodoSheetState extends State<AddTodoSheet> {
       padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
       child: Form(
         key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
             _SheetHeader(onClose: () => Navigator.of(context).pop()),
             const SizedBox(height: 16),
             _SectionLabel(text: 'Title'),
@@ -125,6 +126,7 @@ class _AddTodoSheetState extends State<AddTodoSheet> {
               child: const Text('Add Todo'),
             ),
           ],
+        ),
         ),
       ),
     );

@@ -7,6 +7,9 @@ struct TodoWidgetView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             headerView
+            if let sprint = entry.sprint {
+                SprintProgressView(progress: sprint)
+            }
             Divider()
             if entry.todos.isEmpty {
                 emptyView
@@ -49,7 +52,7 @@ struct TodoWidgetView: View {
 
     private var todoListView: some View {
         VStack(alignment: .leading, spacing: 6) {
-            ForEach(entry.todos.prefix(4)) { todo in
+            ForEach(entry.todos.prefix(3)) { todo in
                 TodoRowView(todo: todo)
             }
         }
@@ -62,6 +65,44 @@ struct TodoWidgetView: View {
                 .foregroundColor(.secondary)
             Spacer()
         }
+    }
+}
+
+struct SprintProgressView: View {
+    let progress: SprintProgress
+
+    var body: some View {
+        HStack(spacing: 12) {
+            // Progress ring
+            ZStack {
+                Circle()
+                    .stroke(Color.gray.opacity(0.3), lineWidth: 4)
+                Circle()
+                    .trim(from: 0, to: progress.progressFraction)
+                    .stroke(Color.red, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Text("\(progress.completedPomodoros)")
+                    .font(.caption.bold())
+            }
+            .frame(width: 32, height: 32)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Sprint")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                Text("\(progress.completedPomodoros)/\(progress.targetPomodoros)")
+                    .font(.caption.bold())
+            }
+
+            Spacer()
+
+            Link(destination: URL(string: "todoapp://focus")!) {
+                Image(systemName: "timer")
+                    .foregroundColor(.red)
+                    .font(.title3)
+            }
+        }
+        .padding(.vertical, 4)
     }
 }
 
