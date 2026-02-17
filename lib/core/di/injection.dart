@@ -21,6 +21,7 @@ import '../../domain/usecases/sync_todos.dart';
 import '../../domain/usecases/toggle_todo.dart';
 import '../../domain/usecases/update_todo.dart';
 import '../../presentation/bloc/focus/focus_bloc.dart';
+import '../../presentation/bloc/habit/habit_bloc.dart';
 import '../../presentation/bloc/settings_bloc.dart';
 import '../../presentation/bloc/todo_bloc.dart';
 import '../config/supabase_config.dart';
@@ -119,6 +120,11 @@ Future<void> configureDependencies() async {
     () => FocusBloc(
       focusRepository: getIt<FocusRepository>(),
       todoRepository: getIt<TodoRepository>(),
+      widgetStorage: getIt<SharedWidgetStorage>(),
     ),
+  );
+
+  getIt.registerFactory<HabitBloc>(
+    () => HabitBloc(habitRepository: getIt<HabitRepository>()),
   );
 }

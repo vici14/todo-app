@@ -7,8 +7,10 @@ struct TodoWidgetView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             headerView
-            if let sprint = entry.sprint {
-                SprintProgressView(progress: sprint)
+            if let session = entry.activeSession {
+                FocusSessionView(session: session)
+            } else if let sprint = entry.sprint {
+                FocusIdleView(progress: sprint)
             }
             Divider()
             if entry.todos.isEmpty {
@@ -68,7 +70,7 @@ struct TodoWidgetView: View {
     }
 }
 
-struct SprintProgressView: View {
+struct FocusIdleView: View {
     let progress: SprintProgress
 
     var body: some View {
@@ -96,10 +98,65 @@ struct SprintProgressView: View {
 
             Spacer()
 
-            Link(destination: URL(string: "todoapp://focus")!) {
-                Image(systemName: "timer")
+            Link(destination: URL(string: "todoapp://focus/start")!) {
+                HStack(spacing: 4) {
+                    Image(systemName: "play.fill")
+                    Text("Focus")
+                }
+                .font(.caption.bold())
+                .foregroundColor(.white)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(Color.red)
+                .cornerRadius(16)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+struct FocusSessionView: View {
+    let session: ActiveSession
+
+    var body: some View {
+        HStack(spacing: 12) {
+            // Timer display
+            VStack(alignment: .leading, spacing: 2) {
+                Text(session.typeLabel)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                Text(session.formattedTime)
+                    .font(.title2.monospacedDigit().bold())
                     .foregroundColor(.red)
-                    .font(.title3)
+                if let title = session.todoTitle {
+                    Text(title)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                }
+            }
+
+            Spacer()
+
+            // Control buttons
+            HStack(spacing: 8) {
+                Link(destination: URL(string: "todoapp://focus/pause")!) {
+                    Image(systemName: "pause.fill")
+                        .font(.body)
+                        .foregroundColor(.orange)
+                        .frame(width: 32, height: 32)
+                        .background(Color.orange.opacity(0.15))
+                        .cornerRadius(8)
+                }
+
+                Link(destination: URL(string: "todoapp://focus/stop")!) {
+                    Image(systemName: "stop.fill")
+                        .font(.body)
+                        .foregroundColor(.gray)
+                        .frame(width: 32, height: 32)
+                        .background(Color.gray.opacity(0.15))
+                        .cornerRadius(8)
+                }
             }
         }
         .padding(.vertical, 4)

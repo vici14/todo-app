@@ -25,12 +25,35 @@ data class SprintProgress(
     val progressPercent: Int
 )
 
+data class ActiveSession(
+    val type: String, // "work", "shortBreak", "longBreak"
+    val remainingSeconds: Int,
+    val todoId: String?,
+    val todoTitle: String?
+) {
+    val formattedTime: String
+        get() {
+            val minutes = remainingSeconds / 60
+            val seconds = remainingSeconds % 60
+            return String.format("%02d:%02d", minutes, seconds)
+        }
+
+    val typeLabel: String
+        get() = when (type) {
+            "work" -> "Focus"
+            "shortBreak" -> "Short Break"
+            "longBreak" -> "Long Break"
+            else -> "Focus"
+        }
+}
+
 data class WidgetData(
     val version: Int,
     val lastUpdated: String,
     val todos: List<TodoItem>,
     val stats: WidgetStats,
-    val sprint: SprintProgress?
+    val sprint: SprintProgress?,
+    val activeSession: ActiveSession?
 )
 
 class SharedDataHelper(private val context: Context) {
@@ -85,12 +108,23 @@ class SharedDataHelper(private val context: Context) {
             )
         } else null
 
+        val activeSession = if (json.has("activeSession")) {
+            val sessionJson = json.getJSONObject("activeSession")
+            ActiveSession(
+                type = sessionJson.getString("type"),
+                remainingSeconds = sessionJson.getInt("remainingSeconds"),
+                todoId = sessionJson.optString("todoId", null),
+                todoTitle = sessionJson.optString("todoTitle", null)
+            )
+        } else null
+
         return WidgetData(
             version = json.getInt("version"),
             lastUpdated = json.getString("lastUpdated"),
             todos = todos,
             stats = stats,
-            sprint = sprint
+            sprint = sprint,
+            activeSession = activeSession
         )
     }
 
@@ -104,6 +138,10 @@ class SharedDataHelper(private val context: Context) {
 
     fun getSprintProgress(): SprintProgress? {
         return getWidgetData()?.sprint
+    }
+
+    fun getActiveSession(): ActiveSession? {
+        return getWidgetData()?.activeSession
     }
 
     companion object {
@@ -121,7 +159,8 @@ class SharedDataHelper(private val context: Context) {
                     targetPomodoros = 20,
                     completedPomodoros = 8,
                     progressPercent = 40
-                )
+                ),
+                activeSession = null
             )
         }
     }

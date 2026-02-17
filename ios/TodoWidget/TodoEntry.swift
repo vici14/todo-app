@@ -5,6 +5,7 @@ struct TodoEntry: TimelineEntry {
     let todos: [TodoItem]
     let stats: WidgetStats
     let sprint: SprintProgress?
+    let activeSession: ActiveSession?
 
     static var placeholder: TodoEntry {
         let data = SharedDataManager.placeholderData()
@@ -12,7 +13,8 @@ struct TodoEntry: TimelineEntry {
             date: Date(),
             todos: data.todos,
             stats: data.stats,
-            sprint: data.sprint
+            sprint: data.sprint,
+            activeSession: data.activeSession
         )
     }
 
@@ -21,7 +23,8 @@ struct TodoEntry: TimelineEntry {
             date: Date(),
             todos: [],
             stats: WidgetStats(totalCount: 0, completedCount: 0, pendingCount: 0),
-            sprint: nil
+            sprint: nil,
+            activeSession: nil
         )
     }
 }

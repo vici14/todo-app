@@ -27,12 +27,37 @@ struct SprintProgress: Codable {
     }
 }
 
+struct ActiveSession: Codable {
+    let type: String // "work", "shortBreak", "longBreak"
+    let remainingSeconds: Int
+    let todoId: String?
+    let todoTitle: String?
+
+    /// Returns formatted time string (MM:SS).
+    var formattedTime: String {
+        let minutes = remainingSeconds / 60
+        let seconds = remainingSeconds % 60
+        return String(format: "%02d:%02d", minutes, seconds)
+    }
+
+    /// Human-readable session type label.
+    var typeLabel: String {
+        switch type {
+        case "work": return "Focus"
+        case "shortBreak": return "Short Break"
+        case "longBreak": return "Long Break"
+        default: return "Focus"
+        }
+    }
+}
+
 struct WidgetData: Codable {
     let version: Int
     let lastUpdated: String
     let todos: [TodoItem]
     let stats: WidgetStats
     let sprint: SprintProgress?
+    let activeSession: ActiveSession?
 }
 
 class SharedDataManager {
@@ -69,6 +94,10 @@ class SharedDataManager {
         return getWidgetData()?.sprint
     }
 
+    func getActiveSession() -> ActiveSession? {
+        return getWidgetData()?.activeSession
+    }
+
     static func placeholderData() -> WidgetData {
         return WidgetData(
             version: 2,
@@ -83,7 +112,8 @@ class SharedDataManager {
                 targetPomodoros: 20,
                 completedPomodoros: 8,
                 progressPercent: 40
-            )
+            ),
+            activeSession: nil
         )
     }
 }

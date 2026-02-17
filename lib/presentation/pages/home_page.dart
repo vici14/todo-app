@@ -47,6 +47,7 @@ class _HomePageState extends State<HomePage> {
           appBar: _buildAppBar(context, isSearching),
           body: _buildBody(context),
           floatingActionButton: FloatingActionButton(
+            heroTag: 'home_fab',
             onPressed: () => _showAddTodoSheet(context),
             child: const Icon(Icons.add),
           ),

@@ -45,6 +45,7 @@ class TodoWidgetProvider : AppWidgetProvider() {
         val stats = dataHelper.getStats()
         val todos = dataHelper.getTodos()
         val sprint = dataHelper.getSprintProgress()
+        val activeSession = dataHelper.getActiveSession()
 
         // Set stats text
         views.setTextViewText(
@@ -52,16 +53,34 @@ class TodoWidgetProvider : AppWidgetProvider() {
             "${stats.completedCount}/${stats.totalCount} completed"
         )
 
-        // Show/hide sprint progress
-        if (sprint != null) {
-            views.setViewVisibility(R.id.sprint_container, View.VISIBLE)
+        // Show focus section based on session state
+        if (activeSession != null) {
+            // Active session: show timer and controls
+            views.setViewVisibility(R.id.focus_idle_container, View.GONE)
+            views.setViewVisibility(R.id.focus_active_container, View.VISIBLE)
+
+            views.setTextViewText(R.id.focus_type_text, activeSession.typeLabel)
+            views.setTextViewText(R.id.focus_timer_text, activeSession.formattedTime)
+
+            if (activeSession.todoTitle != null) {
+                views.setViewVisibility(R.id.focus_todo_text, View.VISIBLE)
+                views.setTextViewText(R.id.focus_todo_text, activeSession.todoTitle)
+            } else {
+                views.setViewVisibility(R.id.focus_todo_text, View.GONE)
+            }
+        } else if (sprint != null) {
+            // Idle state with sprint: show progress and start button
+            views.setViewVisibility(R.id.focus_idle_container, View.VISIBLE)
+            views.setViewVisibility(R.id.focus_active_container, View.GONE)
+
             views.setProgressBar(R.id.sprint_progress, 100, sprint.progressPercent, false)
             views.setTextViewText(
                 R.id.sprint_text,
                 "${sprint.completedPomodoros}/${sprint.targetPomodoros}"
             )
         } else {
-            views.setViewVisibility(R.id.sprint_container, View.GONE)
+            views.setViewVisibility(R.id.focus_idle_container, View.GONE)
+            views.setViewVisibility(R.id.focus_active_container, View.GONE)
         }
 
         // Show/hide empty view
@@ -123,6 +142,42 @@ class TodoWidgetProvider : AppWidgetProvider() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         views.setOnClickPendingIntent(R.id.widget_title, openAppPendingIntent)
+
+        // Focus start button
+        val startFocusIntent = Intent(Intent.ACTION_VIEW, Uri.parse("todoapp://focus/start")).apply {
+            setClass(context, MainActivity::class.java)
+        }
+        val startFocusPendingIntent = PendingIntent.getActivity(
+            context,
+            REQUEST_CODE_FOCUS_START,
+            startFocusIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        views.setOnClickPendingIntent(R.id.btn_start_focus, startFocusPendingIntent)
+
+        // Focus pause button
+        val pauseFocusIntent = Intent(Intent.ACTION_VIEW, Uri.parse("todoapp://focus/pause")).apply {
+            setClass(context, MainActivity::class.java)
+        }
+        val pauseFocusPendingIntent = PendingIntent.getActivity(
+            context,
+            REQUEST_CODE_FOCUS_PAUSE,
+            pauseFocusIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        views.setOnClickPendingIntent(R.id.btn_pause_focus, pauseFocusPendingIntent)
+
+        // Focus stop button
+        val stopFocusIntent = Intent(Intent.ACTION_VIEW, Uri.parse("todoapp://focus/stop")).apply {
+            setClass(context, MainActivity::class.java)
+        }
+        val stopFocusPendingIntent = PendingIntent.getActivity(
+            context,
+            REQUEST_CODE_FOCUS_STOP,
+            stopFocusIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        views.setOnClickPendingIntent(R.id.btn_stop_focus, stopFocusPendingIntent)
     }
 
     private fun handleToggleTodo(context: Context, todoId: String) {
@@ -139,5 +194,8 @@ class TodoWidgetProvider : AppWidgetProvider() {
         const val EXTRA_TODO_ID = "extra_todo_id"
         private const val REQUEST_CODE_ADD = 1
         private const val REQUEST_CODE_OPEN = 2
+        private const val REQUEST_CODE_FOCUS_START = 3
+        private const val REQUEST_CODE_FOCUS_PAUSE = 4
+        private const val REQUEST_CODE_FOCUS_STOP = 5
     }
 }

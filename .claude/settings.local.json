@@ -10,7 +10,8 @@
       "Bash(fvm use:*)",
       "Bash(python3:*)",
       "Bash(find:*)",
-      "Bash(fvm dart run build_runner build:*)"
+      "Bash(fvm dart run build_runner build:*)",
+      "Bash(pod install)"
     ]
   }
 }

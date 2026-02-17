@@ -40,6 +40,28 @@ class SprintWidgetData {
   }
 }
 
+/// Data class for passing active focus session to widgets.
+class ActiveSessionWidgetData {
+  final String type; // 'work', 'shortBreak', 'longBreak'
+  final int remainingSeconds;
+  final String? todoId;
+  final String? todoTitle;
+
+  const ActiveSessionWidgetData({
+    required this.type,
+    required this.remainingSeconds,
+    this.todoId,
+    this.todoTitle,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'type': type,
+        'remainingSeconds': remainingSeconds,
+        if (todoId != null) 'todoId': todoId,
+        if (todoTitle != null) 'todoTitle': todoTitle,
+      };
+}
+
 class SharedWidgetStorage {
   static const String _widgetDataKey = 'widget_todos_data';
   static const String _androidFileName = 'widget_data.json';
@@ -50,8 +72,13 @@ class SharedWidgetStorage {
   Future<void> updateWidgetData(
     List<Todo> todos, {
     SprintWidgetData? sprint,
+    ActiveSessionWidgetData? activeSession,
   }) async {
-    final data = _buildWidgetData(todos, sprint: sprint);
+    final data = _buildWidgetData(
+      todos,
+      sprint: sprint,
+      activeSession: activeSession,
+    );
     final jsonString = jsonEncode(data);
 
     if (Platform.isIOS) {
@@ -66,6 +93,7 @@ class SharedWidgetStorage {
   Map<String, dynamic> _buildWidgetData(
     List<Todo> todos, {
     SprintWidgetData? sprint,
+    ActiveSessionWidgetData? activeSession,
   }) {
     final pendingTodos =
         todos.where((t) => !t.isCompleted).take(5).toList();
@@ -90,6 +118,7 @@ class SharedWidgetStorage {
         'pendingCount': todos.length - completedCount,
       },
       if (sprint != null) 'sprint': sprint.toJson(),
+      if (activeSession != null) 'activeSession': activeSession.toJson(),
     };
   }
 

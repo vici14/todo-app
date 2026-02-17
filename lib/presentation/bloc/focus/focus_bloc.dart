@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../data/datasources/local/shared_storage.dart';
 import '../../../domain/entities/focus_session.dart';
 import '../../../domain/repositories/focus_repository.dart';
 import '../../../domain/repositories/todo_repository.dart';
@@ -11,14 +12,18 @@ import 'focus_state.dart';
 class FocusBloc extends Bloc<FocusEvent, FocusState> {
   final FocusRepository _focusRepository;
   final TodoRepository _todoRepository;
+  final SharedWidgetStorage _widgetStorage;
 
   StreamSubscription<void>? _timerSubscription;
+  int _ticksSinceLastWidgetUpdate = 0;
 
   FocusBloc({
     required FocusRepository focusRepository,
     required TodoRepository todoRepository,
+    required SharedWidgetStorage widgetStorage,
   })  : _focusRepository = focusRepository,
         _todoRepository = todoRepository,
+        _widgetStorage = widgetStorage,
         super(const FocusState()) {
     on<FocusInitialized>(_onInitialized);
     on<FocusSessionStarted>(_onSessionStarted);
@@ -79,13 +84,15 @@ class FocusBloc extends Bloc<FocusEvent, FocusState> {
         type: FocusSessionType.work,
       );
 
-      emit(state.copyWith(
+      final newState = state.copyWith(
         activeSession: session,
         timerStatus: TimerStatus.running,
         remainingSeconds: session.type.durationSeconds,
-      ));
+      );
+      emit(newState);
 
       _startTimer();
+      _syncWidgetSessionData(newState);
     } catch (e) {
       emit(state.copyWith(errorMessage: e.toString()));
     }
@@ -96,15 +103,19 @@ class FocusBloc extends Bloc<FocusEvent, FocusState> {
     Emitter<FocusState> emit,
   ) {
     _timerSubscription?.cancel();
-    emit(state.copyWith(timerStatus: TimerStatus.paused));
+    final newState = state.copyWith(timerStatus: TimerStatus.paused);
+    emit(newState);
+    _syncWidgetSessionData(newState);
   }
 
   void _onSessionResumed(
     FocusSessionResumed event,
     Emitter<FocusState> emit,
   ) {
-    emit(state.copyWith(timerStatus: TimerStatus.running));
+    final newState = state.copyWith(timerStatus: TimerStatus.running);
+    emit(newState);
     _startTimer();
+    _syncWidgetSessionData(newState);
   }
 
   Future<void> _onSessionCompleted(
@@ -131,14 +142,16 @@ class FocusBloc extends Bloc<FocusEvent, FocusState> {
       final resetCount =
           !isWorkSession && session.type == FocusSessionType.longBreak;
 
-      emit(state.copyWith(
+      final newState = state.copyWith(
         timerStatus: TimerStatus.completed,
         clearActiveSession: true,
         pomodoroCount: resetCount ? 0 : newPomodoroCount,
         sprintProgress: newSprintProgress,
         completedPomodorosToday: newTodayCount,
         remainingSeconds: 0,
-      ));
+      );
+      emit(newState);
+      _syncWidgetSessionData(newState);
     } catch (e) {
       emit(state.copyWith(errorMessage: e.toString()));
     }
@@ -154,11 +167,13 @@ class FocusBloc extends Bloc<FocusEvent, FocusState> {
 
     try {
       await _focusRepository.cancelSession(session.id);
-      emit(state.copyWith(
+      final newState = state.copyWith(
         timerStatus: TimerStatus.idle,
         clearActiveSession: true,
         remainingSeconds: 0,
-      ));
+      );
+      emit(newState);
+      _syncWidgetSessionData(newState);
     } catch (e) {
       emit(state.copyWith(errorMessage: e.toString()));
     }
@@ -173,13 +188,15 @@ class FocusBloc extends Bloc<FocusEvent, FocusState> {
           event.isLong ? FocusSessionType.longBreak : FocusSessionType.shortBreak;
       final session = await _focusRepository.startSession(type: type);
 
-      emit(state.copyWith(
+      final newState = state.copyWith(
         activeSession: session,
         timerStatus: TimerStatus.running,
         remainingSeconds: session.type.durationSeconds,
-      ));
+      );
+      emit(newState);
 
       _startTimer();
+      _syncWidgetSessionData(newState);
     } catch (e) {
       emit(state.copyWith(errorMessage: e.toString()));
     }
@@ -195,7 +212,15 @@ class FocusBloc extends Bloc<FocusEvent, FocusState> {
     if (remaining <= 0) {
       add(const FocusSessionCompleted());
     } else {
-      emit(state.copyWith(remainingSeconds: remaining));
+      final newState = state.copyWith(remainingSeconds: remaining);
+      emit(newState);
+
+      // Update widget every 5 seconds to avoid excessive writes
+      _ticksSinceLastWidgetUpdate++;
+      if (_ticksSinceLastWidgetUpdate >= 5) {
+        _ticksSinceLastWidgetUpdate = 0;
+        _syncWidgetSessionData(newState);
+      }
     }
   }
 
@@ -257,6 +282,32 @@ class FocusBloc extends Bloc<FocusEvent, FocusState> {
     final elapsed = DateTime.now().difference(session.startedAt).inSeconds;
     final total = session.type.durationSeconds;
     return (total - elapsed).clamp(0, total);
+  }
+
+  Future<void> _syncWidgetSessionData(FocusState state) async {
+    final todos = await _todoRepository.getTodos();
+    final sprint = state.currentSprint;
+
+    SprintWidgetData? sprintData;
+    if (sprint != null) {
+      sprintData = SprintWidgetData.fromSprint(sprint, state.sprintProgress);
+    }
+
+    ActiveSessionWidgetData? sessionData;
+    if (state.activeSession != null && state.timerStatus != TimerStatus.idle) {
+      sessionData = ActiveSessionWidgetData(
+        type: state.activeSession!.type.name,
+        remainingSeconds: state.remainingSeconds,
+        todoId: state.activeSession!.todoId,
+        todoTitle: state.selectedTodo?.title,
+      );
+    }
+
+    await _widgetStorage.updateWidgetData(
+      todos,
+      sprint: sprintData,
+      activeSession: sessionData,
+    );
   }
 
   @override

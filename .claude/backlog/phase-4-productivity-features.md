@@ -3,33 +3,51 @@
 ## Sprint Goal
 Enable users to work in focused sprints with pomodoro technique, track habits, and analyze productivity patterns.
 
-## Current State (Phase 3 In Progress)
+## Current State (Phase 4b Complete)
+
+### Phase 3 (Complete)
 - ✅ Subtasks/checklist
 - ✅ Due date with time picker
-- ⬜ Natural language input
-- ⬜ Keyboard shortcuts
-- ⬜ Archive vs Delete
-- ⬜ Quick actions menu
+- ✅ Duplicate todo
+- ✅ Archive vs Delete
+- ✅ Quick actions menu
+- ⬜ Natural language input (#014 - deferred)
+- ⬜ Keyboard shortcuts (#015 - deferred)
+
+### Phase 4 Progress
+- ✅ Sprint Entity (#019)
+- ✅ FocusSession Entity (#020)
+- ✅ Pomodoro Timer (#021)
+- ✅ Todo Estimates (#022)
+- ✅ Sprint Progress (#023)
+- ✅ Habit Entity (#024)
+- ✅ Widget Sprint Progress (#027)
+- ✅ Habit Management (#025)
+- ✅ Weekly Targets (#026)
+- ⬜ Widget Quick Start (#028)
+- ⬜ Velocity Tracking (#029)
+- ⬜ Focus Analytics (#030)
+- ⬜ Weekly Review (#031)
 
 ---
 
 ## Backlog Summary
 
-| Ticket | Name | Priority | Size | Epic | Depends On |
-|--------|------|----------|------|------|------------|
-| #019 | Sprint Entity | P1 | S | Focus | - |
-| #020 | FocusSession Entity | P1 | M | Focus | #019 |
-| #021 | Pomodoro Timer | P1 | M | Focus | #019, #020 |
-| #022 | Todo Estimates | P1 | S | Focus | - |
-| #023 | Sprint Progress | P1 | S | Focus | #019, #020, #021 |
-| #024 | Habit Entity | P2 | M | Habits | #019 |
-| #025 | Habit Management | P2 | M | Habits | #024 |
-| #026 | Weekly Targets | P2 | S | Habits | #024, #025 |
-| #027 | Widget Sprint Progress | P2 | M | Widgets | #019, #020, #021 |
-| #028 | Widget Quick Start | P2 | M | Widgets | #021, #027 |
-| #029 | Velocity Tracking | P3 | M | Analytics | #020, #022 |
-| #030 | Focus Analytics | P3 | L | Analytics | #019, #020, #021 |
-| #031 | Weekly Review | P3 | M | Analytics | All above |
+| Ticket | Name | Priority | Size | Epic | Status |
+|--------|------|----------|------|------|--------|
+| #019 | Sprint Entity | P1 | S | Focus | ✅ Done |
+| #020 | FocusSession Entity | P1 | M | Focus | ✅ Done |
+| #021 | Pomodoro Timer | P1 | M | Focus | ✅ Done |
+| #022 | Todo Estimates | P1 | S | Focus | ✅ Done |
+| #023 | Sprint Progress | P1 | S | Focus | ✅ Done |
+| #024 | Habit Entity | P2 | M | Habits | ✅ Done |
+| #025 | Habit Management | P2 | M | Habits | ✅ Done |
+| #026 | Weekly Targets | P2 | S | Habits | ✅ Done |
+| #027 | Widget Sprint Progress | P2 | M | Widgets | ✅ Done |
+| #028 | Widget Quick Start | P2 | M | Widgets | ⬜ Pending |
+| #029 | Velocity Tracking | P3 | M | Analytics | ⬜ Pending |
+| #030 | Focus Analytics | P3 | L | Analytics | ⬜ Pending |
+| #031 | Weekly Review | P3 | M | Analytics | ⬜ Pending |
 
 **Legend**: P1=Must have, P2=Should have, P3=Nice to have | S=Small, M=Medium, L=Large
 

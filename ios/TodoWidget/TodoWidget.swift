@@ -25,12 +25,14 @@ struct TodoWidgetProvider: TimelineProvider {
         let todos = SharedDataManager.shared.getTodos()
         let stats = SharedDataManager.shared.getStats()
         let sprint = SharedDataManager.shared.getSprintProgress()
+        let activeSession = SharedDataManager.shared.getActiveSession()
 
         return TodoEntry(
             date: Date(),
             todos: todos,
             stats: stats,
-            sprint: sprint
+            sprint: sprint,
+            activeSession: activeSession
         )
     }
 }

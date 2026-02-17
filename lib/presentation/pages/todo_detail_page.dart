@@ -80,6 +80,7 @@ class _TodoDetailContent extends StatelessWidget {
               ],
             ),
           floatingActionButton: FloatingActionButton(
+            heroTag: 'todo_detail_fab',
             onPressed: () => context.push('/todo/$todoId/edit'),
             tooltip: 'Edit todo',
             child: const Icon(Icons.edit),

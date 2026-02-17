@@ -3,7 +3,9 @@
 ## Sprint Goal
 Enable power users to manage complex tasks with subtasks, precise scheduling, natural language input, and keyboard shortcuts.
 
-## Current State (Phase 2 Complete)
+## Current State (Phase 3 Complete)
+
+### Phase 2 (Complete)
 - ✅ Search, filter, sort todos
 - ✅ Overdue/due date highlighting
 - ✅ Grouped list (Pending/Completed)
@@ -11,20 +13,30 @@ Enable power users to manage complex tasks with subtasks, precise scheduling, na
 - ✅ Undo delete with snackbar
 - ✅ Empty state illustrations
 
+### Phase 3 Progress
+- ✅ #012 Subtasks/Checklist
+- ✅ #013 Due date with time
+- ✅ #016 Duplicate todo
+- ✅ #017 Archive vs Delete
+- ✅ #018 Quick actions menu
+- ⬜ #014 Natural language input (deferred)
+- ⬜ #015 Keyboard shortcuts (deferred)
+- ⬜ #019 Todo templates (deferred)
+
 ---
 
 ## Backlog Summary
 
-| Ticket | Name | Priority | Size | Depends On |
-|--------|------|----------|------|------------|
-| #012 | Subtasks/Checklist | P0 | L | - |
-| #013 | Due date with time | P0 | M | - |
-| #014 | Natural language input | P0 | L | #013 |
-| #015 | Keyboard shortcuts | P1 | M | - |
-| #016 | Duplicate todo | P1 | S | - |
-| #017 | Archive vs Delete | P1 | M | - |
-| #018 | Quick actions menu | P2 | S | - |
-| #019 | Todo templates | P2 | M | #012 |
+| Ticket | Name | Priority | Size | Status |
+|--------|------|----------|------|--------|
+| #012 | Subtasks/Checklist | P0 | L | ✅ Done |
+| #013 | Due date with time | P0 | M | ✅ Done |
+| #014 | Natural language input | P0 | L | ⬜ Deferred |
+| #015 | Keyboard shortcuts | P1 | M | ⬜ Deferred |
+| #016 | Duplicate todo | P1 | S | ✅ Done |
+| #017 | Archive vs Delete | P1 | M | ✅ Done |
+| #018 | Quick actions menu | P2 | S | ✅ Done |
+| #019 | Todo templates | P2 | M | ⬜ Deferred |
 
 **Legend**: P0=Must have, P1=Should have, P2=Nice to have | S=Small, M=Medium, L=Large
 

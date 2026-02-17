@@ -6,6 +6,8 @@ import 'core/di/injection.dart';
 import 'core/platform/deep_link_handler.dart';
 import 'core/theme/theme.dart';
 import 'presentation/bloc/focus/focus_bloc.dart';
+import 'presentation/bloc/habit/habit_bloc.dart';
+import 'presentation/bloc/habit/habit_event.dart';
 import 'presentation/bloc/settings_bloc.dart';
 import 'presentation/bloc/settings_event.dart';
 import 'presentation/bloc/settings_state.dart';
@@ -13,6 +15,8 @@ import 'presentation/bloc/todo_bloc.dart';
 import 'presentation/bloc/todo_event.dart';
 import 'presentation/pages/archive_page.dart';
 import 'presentation/pages/focus_timer_page.dart';
+import 'presentation/pages/habit_edit_page.dart';
+import 'presentation/pages/habits_page.dart';
 import 'presentation/pages/main_shell.dart';
 import 'presentation/pages/settings_page.dart';
 import 'presentation/pages/todo_detail_page.dart';
@@ -29,6 +33,7 @@ class _TodoAppState extends State<TodoApp> {
   late final TodoBloc _todoBloc;
   late final SettingsBloc _settingsBloc;
   late final FocusBloc _focusBloc;
+  late final HabitBloc _habitBloc;
   late final DeepLinkHandler _deepLinkHandler;
   late final GoRouter _router;
 
@@ -38,7 +43,8 @@ class _TodoAppState extends State<TodoApp> {
     _todoBloc = getIt<TodoBloc>();
     _settingsBloc = getIt<SettingsBloc>()..add(const SettingsLoaded());
     _focusBloc = getIt<FocusBloc>();
-    _deepLinkHandler = DeepLinkHandler(_todoBloc);
+    _habitBloc = getIt<HabitBloc>()..add(const HabitsLoaded());
+    _deepLinkHandler = DeepLinkHandler(_todoBloc, _focusBloc);
 
     _router = GoRouter(
       initialLocation: '/',
@@ -58,6 +64,17 @@ class _TodoAppState extends State<TodoApp> {
         GoRoute(
           path: '/focus',
           builder: (context, state) => const FocusTimerPage(),
+        ),
+        GoRoute(
+          path: '/habits',
+          builder: (context, state) => const HabitsPage(),
+        ),
+        GoRoute(
+          path: '/habits/:id',
+          builder: (context, state) {
+            final habitId = state.pathParameters['id']!;
+            return HabitEditPage(habitId: habitId);
+          },
         ),
         GoRoute(
           path: '/todo/:id',
@@ -89,6 +106,7 @@ class _TodoAppState extends State<TodoApp> {
     _deepLinkHandler.dispose();
     _todoBloc.close();
     _focusBloc.close();
+    _habitBloc.close();
     super.dispose();
   }
 
@@ -99,6 +117,7 @@ class _TodoAppState extends State<TodoApp> {
         BlocProvider.value(value: _todoBloc),
         BlocProvider.value(value: _settingsBloc),
         BlocProvider.value(value: _focusBloc),
+        BlocProvider.value(value: _habitBloc),
       ],
       child: BlocBuilder<SettingsBloc, SettingsState>(
         builder: (context, settingsState) {
