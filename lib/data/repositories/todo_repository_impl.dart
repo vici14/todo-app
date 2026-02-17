@@ -118,6 +118,34 @@ class TodoRepositoryImpl implements TodoRepository {
     return _localDatasource.watchTodos();
   }
 
+  // Archive operations
+  @override
+  Stream<List<Todo>> watchArchivedTodos() {
+    return _localDatasource.watchArchivedTodos();
+  }
+
+  @override
+  Future<List<Todo>> getArchivedTodos() {
+    return _localDatasource.getArchivedTodos();
+  }
+
+  @override
+  Future<int> getArchivedCount() {
+    return _localDatasource.getArchivedCount();
+  }
+
+  @override
+  Future<void> archiveTodo(String id) async {
+    await _localDatasource.archiveTodo(id);
+    await _syncWidgetData();
+  }
+
+  @override
+  Future<void> restoreTodo(String id) async {
+    await _localDatasource.restoreTodo(id);
+    await _syncWidgetData();
+  }
+
   @override
   Future<void> syncWithCloud() async {
     final remote = _remoteDatasource;

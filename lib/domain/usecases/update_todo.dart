@@ -11,6 +11,7 @@ class UpdateTodo {
     String? description,
     int priority = 1,
     DateTime? dueDate,
+    int estimatedPomodoros = 0,
   }) async {
     final existing = await _repository.getTodoById(id);
     if (existing == null) return;
@@ -20,6 +21,7 @@ class UpdateTodo {
       description: description,
       priority: priority,
       dueDate: dueDate,
+      estimatedPomodoros: estimatedPomodoros,
       updatedAt: DateTime.now(),
     );
 

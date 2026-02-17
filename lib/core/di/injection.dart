@@ -8,7 +8,9 @@ import '../../data/datasources/local/settings_storage.dart';
 import '../../data/datasources/local/shared_storage.dart';
 import '../../data/datasources/local/todo_local_datasource.dart';
 import '../../data/datasources/remote/todo_remote_datasource.dart';
+import '../../data/repositories/focus_repository_impl.dart';
 import '../../data/repositories/todo_repository_impl.dart';
+import '../../domain/repositories/focus_repository.dart';
 import '../../domain/repositories/todo_repository.dart';
 import '../../domain/usecases/add_todo.dart';
 import '../../domain/usecases/delete_todo.dart';
@@ -16,6 +18,7 @@ import '../../domain/usecases/get_todos.dart';
 import '../../domain/usecases/sync_todos.dart';
 import '../../domain/usecases/toggle_todo.dart';
 import '../../domain/usecases/update_todo.dart';
+import '../../presentation/bloc/focus/focus_bloc.dart';
 import '../../presentation/bloc/settings_bloc.dart';
 import '../../presentation/bloc/todo_bloc.dart';
 import '../config/supabase_config.dart';
@@ -70,6 +73,10 @@ Future<void> configureDependencies() async {
   getIt.registerLazySingleton<TodoRepository>(() => repository);
   getIt.registerLazySingleton<TodoRepositoryImpl>(() => repository);
 
+  getIt.registerLazySingleton<FocusRepository>(
+    () => FocusRepositoryImpl(getIt<AppDatabase>(), getIt<Uuid>()),
+  );
+
   // Use Cases
   getIt.registerLazySingleton<GetTodos>(
     () => GetTodos(getIt<TodoRepository>()),
@@ -98,6 +105,14 @@ Future<void> configureDependencies() async {
       updateTodo: getIt<UpdateTodo>(),
       toggleTodo: getIt<ToggleTodo>(),
       deleteTodo: getIt<DeleteTodo>(),
+      repository: getIt<TodoRepository>(),
+    ),
+  );
+
+  getIt.registerFactory<FocusBloc>(
+    () => FocusBloc(
+      focusRepository: getIt<FocusRepository>(),
+      todoRepository: getIt<TodoRepository>(),
     ),
   );
 }

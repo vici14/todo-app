@@ -102,3 +102,41 @@ Presentation (BLoC, UI)    →    Native Widgets (iOS/Android)
 - All operations hit local SQLite (drift) first
 - Background sync pushes to Supabase when online
 - Conflict resolution: last-write-wins using `updatedAt`
+
+---
+
+## UI Development Standards
+
+### State Management in Widgets
+- **NEVER use `setState()`** - Use `ValueListenableBuilder` for local widget state
+- For app-level state, use BLoC pattern (already established)
+- `ValueListenableBuilder` provides fine-grained rebuilds without StatefulWidget boilerplate
+
+```dart
+// ✅ Correct
+final _isExpanded = ValueNotifier<bool>(false);
+
+ValueListenableBuilder<bool>(
+  valueListenable: _isExpanded,
+  builder: (context, isExpanded, child) => ...
+)
+
+// ❌ Wrong - Never do this
+setState(() => _isExpanded = true);
+```
+
+### Theme System
+- **ALWAYS use `lib/core/theme/`** for colors, text styles, and spacing
+- Import from `package:todo_app/core/theme/theme.dart`
+- Access via `Theme.of(context).extension<AppThemeExtension>()`
+
+```dart
+// ✅ Correct
+final theme = Theme.of(context).extension<AppThemeExtension>()!;
+Text('Hello', style: theme.bodyMedium);
+Container(color: theme.surfaceColor);
+
+// ❌ Wrong - Never hardcode colors/styles
+Text('Hello', style: TextStyle(fontSize: 14));
+Container(color: Colors.white);
+```

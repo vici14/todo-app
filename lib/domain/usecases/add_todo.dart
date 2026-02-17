@@ -14,6 +14,7 @@ class AddTodo {
     String? description,
     int priority = 1,
     DateTime? dueDate,
+    int estimatedPomodoros = 0,
   }) async {
     final now = DateTime.now();
     final todo = Todo(
@@ -24,6 +25,7 @@ class AddTodo {
       dueDate: dueDate,
       createdAt: now,
       updatedAt: now,
+      estimatedPomodoros: estimatedPomodoros,
     );
 
     await _repository.addTodo(todo);

@@ -18,4 +18,15 @@ abstract class TodoRepository {
   Stream<List<Todo>> watchTodos();
 
   Future<void> syncWithCloud();
+
+  // Archive operations
+  Stream<List<Todo>> watchArchivedTodos();
+
+  Future<List<Todo>> getArchivedTodos();
+
+  Future<int> getArchivedCount();
+
+  Future<void> archiveTodo(String id);
+
+  Future<void> restoreTodo(String id);
 }

@@ -10,6 +10,10 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
   final Color priorityHigh;
   final Color completedOverlay;
   final Color dismissBackground;
+  final Color completeSwipeBackground;
+  final Color overdueColor;
+  final Color dueTodayColor;
+  final Color dueSoonColor;
 
   const AppThemeExtension({
     required this.priorityLow,
@@ -17,6 +21,10 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     required this.priorityHigh,
     required this.completedOverlay,
     required this.dismissBackground,
+    required this.completeSwipeBackground,
+    required this.overdueColor,
+    required this.dueTodayColor,
+    required this.dueSoonColor,
   });
 
   static const light = AppThemeExtension(
@@ -25,6 +33,10 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     priorityHigh: AppColors.priorityHigh,
     completedOverlay: Color(0x1A64748B),
     dismissBackground: AppColors.error,
+    completeSwipeBackground: AppColors.success,
+    overdueColor: AppColors.error,
+    dueTodayColor: AppColors.warning,
+    dueSoonColor: Color(0xFFF59E0B),
   );
 
   static const dark = AppThemeExtension(
@@ -33,6 +45,10 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     priorityHigh: Color(0xFFF87171),
     completedOverlay: Color(0x33475569),
     dismissBackground: Color(0xFFDC2626),
+    completeSwipeBackground: Color(0xFF16A34A),
+    overdueColor: Color(0xFFF87171),
+    dueTodayColor: Color(0xFFFBBF24),
+    dueSoonColor: Color(0xFFFBBF24),
   );
 
   /// Returns the color for a given priority level (1=low, 2=medium, 3=high).
@@ -47,6 +63,22 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     }
   }
 
+  /// Returns the color for due date urgency (overdue > dueToday > dueSoon).
+  Color? colorForDueDate(DateTime? dueDate, bool isCompleted) {
+    if (isCompleted || dueDate == null) return null;
+    final now = DateTime.now();
+    final dueDay = DateTime(dueDate.year, dueDate.month, dueDate.day);
+    final today = DateTime(now.year, now.month, now.day);
+    final threeDaysFromNow = today.add(const Duration(days: 3));
+
+    if (dueDay.isBefore(today)) return overdueColor;
+    if (dueDay.isAtSameMomentAs(today)) return dueTodayColor;
+    if (dueDay.isAfter(today) && !dueDay.isAfter(threeDaysFromNow)) {
+      return dueSoonColor.withValues(alpha: 0.7);
+    }
+    return null;
+  }
+
   @override
   AppThemeExtension copyWith({
     Color? priorityLow,
@@ -54,6 +86,10 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     Color? priorityHigh,
     Color? completedOverlay,
     Color? dismissBackground,
+    Color? completeSwipeBackground,
+    Color? overdueColor,
+    Color? dueTodayColor,
+    Color? dueSoonColor,
   }) {
     return AppThemeExtension(
       priorityLow: priorityLow ?? this.priorityLow,
@@ -61,6 +97,11 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
       priorityHigh: priorityHigh ?? this.priorityHigh,
       completedOverlay: completedOverlay ?? this.completedOverlay,
       dismissBackground: dismissBackground ?? this.dismissBackground,
+      completeSwipeBackground:
+          completeSwipeBackground ?? this.completeSwipeBackground,
+      overdueColor: overdueColor ?? this.overdueColor,
+      dueTodayColor: dueTodayColor ?? this.dueTodayColor,
+      dueSoonColor: dueSoonColor ?? this.dueSoonColor,
     );
   }
 
@@ -71,8 +112,15 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
       priorityLow: Color.lerp(priorityLow, other.priorityLow, t)!,
       priorityMedium: Color.lerp(priorityMedium, other.priorityMedium, t)!,
       priorityHigh: Color.lerp(priorityHigh, other.priorityHigh, t)!,
-      completedOverlay: Color.lerp(completedOverlay, other.completedOverlay, t)!,
-      dismissBackground: Color.lerp(dismissBackground, other.dismissBackground, t)!,
+      completedOverlay:
+          Color.lerp(completedOverlay, other.completedOverlay, t)!,
+      dismissBackground:
+          Color.lerp(dismissBackground, other.dismissBackground, t)!,
+      completeSwipeBackground:
+          Color.lerp(completeSwipeBackground, other.completeSwipeBackground, t)!,
+      overdueColor: Color.lerp(overdueColor, other.overdueColor, t)!,
+      dueTodayColor: Color.lerp(dueTodayColor, other.dueTodayColor, t)!,
+      dueSoonColor: Color.lerp(dueSoonColor, other.dueSoonColor, t)!,
     );
   }
 }

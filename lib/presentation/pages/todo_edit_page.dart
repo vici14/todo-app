@@ -7,6 +7,8 @@ import '../../domain/entities/todo.dart';
 import '../bloc/todo_bloc.dart';
 import '../bloc/todo_event.dart';
 import '../bloc/todo_state.dart';
+import '../widgets/date_time_picker.dart';
+import '../widgets/pomodoro_estimate_picker.dart';
 
 class TodoEditPage extends StatefulWidget {
   final String todoId;
@@ -22,14 +24,18 @@ class _TodoEditPageState extends State<TodoEditPage> {
   late final TextEditingController _titleController;
   late final TextEditingController _descriptionController;
 
-  late int _priority;
-  DateTime? _dueDate;
+  late final ValueNotifier<int> _priority;
+  late final ValueNotifier<DateTime?> _dueDate;
+  late final ValueNotifier<int> _estimatedPomodoros;
   bool _initialized = false;
 
   @override
   void dispose() {
     _titleController.dispose();
     _descriptionController.dispose();
+    _priority.dispose();
+    _dueDate.dispose();
+    _estimatedPomodoros.dispose();
     super.dispose();
   }
 
@@ -39,8 +45,9 @@ class _TodoEditPageState extends State<TodoEditPage> {
     _descriptionController = TextEditingController(
       text: todo.description ?? '',
     );
-    _priority = todo.priority;
-    _dueDate = todo.dueDate;
+    _priority = ValueNotifier<int>(todo.priority);
+    _dueDate = ValueNotifier<DateTime?>(todo.dueDate);
+    _estimatedPomodoros = ValueNotifier<int>(todo.estimatedPomodoros);
     _initialized = true;
   }
 
@@ -53,24 +60,12 @@ class _TodoEditPageState extends State<TodoEditPage> {
             id: widget.todoId,
             title: _titleController.text.trim(),
             description: description.isEmpty ? null : description,
-            priority: _priority,
-            dueDate: _dueDate,
+            priority: _priority.value,
+            dueDate: _dueDate.value,
+            estimatedPomodoros: _estimatedPomodoros.value,
           ),
         );
     context.pop();
-  }
-
-  Future<void> _pickDueDate(BuildContext context) async {
-    final now = DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _dueDate ?? now,
-      firstDate: now.subtract(const Duration(days: 365)),
-      lastDate: now.add(const Duration(days: 365 * 5)),
-    );
-    if (picked != null) {
-      setState(() => _dueDate = picked);
-    }
   }
 
   @override
@@ -142,17 +137,30 @@ class _TodoEditPageState extends State<TodoEditPage> {
                   const SizedBox(height: 24),
                   _SectionLabel(text: 'Priority'),
                   const SizedBox(height: 12),
-                  _PrioritySelector(
-                    value: _priority,
-                    onChanged: (value) => setState(() => _priority = value),
+                  ValueListenableBuilder<int>(
+                    valueListenable: _priority,
+                    builder: (context, priority, _) => _PrioritySelector(
+                      value: priority,
+                      onChanged: (value) => _priority.value = value,
+                    ),
                   ),
                   const SizedBox(height: 24),
                   _SectionLabel(text: 'Due Date'),
                   const SizedBox(height: 8),
-                  _DueDateButton(
-                    dueDate: _dueDate,
-                    onPick: () => _pickDueDate(context),
-                    onClear: () => setState(() => _dueDate = null),
+                  ValueListenableBuilder<DateTime?>(
+                    valueListenable: _dueDate,
+                    builder: (context, dueDate, _) => DateTimePicker(
+                      dateTime: dueDate,
+                      onChanged: (value) => _dueDate.value = value,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  ValueListenableBuilder<int>(
+                    valueListenable: _estimatedPomodoros,
+                    builder: (context, pomodoros, _) => PomodoroEstimatePicker(
+                      value: pomodoros,
+                      onChanged: (value) => _estimatedPomodoros.value = value,
+                    ),
                   ),
                 ],
               ),
@@ -223,62 +231,3 @@ class _PrioritySelector extends StatelessWidget {
   }
 }
 
-class _DueDateButton extends StatelessWidget {
-  final DateTime? dueDate;
-  final VoidCallback onPick;
-  final VoidCallback onClear;
-
-  const _DueDateButton({
-    required this.dueDate,
-    required this.onPick,
-    required this.onClear,
-  });
-
-  String _formatDate(DateTime date) {
-    return '${date.day}/${date.month}/${date.year}';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final hasDate = dueDate != null;
-
-    return Row(
-      children: [
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: onPick,
-            icon: const Icon(Icons.calendar_today, size: 18),
-            label: Text(
-              hasDate ? _formatDate(dueDate!) : 'Select due date',
-              style: TextStyle(
-                color: hasDate
-                    ? theme.colorScheme.onSurface
-                    : theme.colorScheme.onSurface.withValues(alpha: 0.5),
-              ),
-            ),
-            style: OutlinedButton.styleFrom(
-              alignment: Alignment.centerLeft,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              side: BorderSide(color: theme.colorScheme.outline),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-          ),
-        ),
-        if (hasDate) ...[
-          const SizedBox(width: 8),
-          IconButton(
-            onPressed: onClear,
-            icon: const Icon(Icons.close),
-            tooltip: 'Clear due date',
-            style: IconButton.styleFrom(
-              foregroundColor: theme.colorScheme.error,
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}

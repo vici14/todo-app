@@ -10,6 +10,9 @@ class Todo extends Equatable {
   final DateTime createdAt;
   final DateTime? dueDate;
   final DateTime updatedAt;
+  final bool isArchived;
+  final DateTime? archivedAt;
+  final int estimatedPomodoros;
 
   const Todo({
     required this.id,
@@ -20,6 +23,9 @@ class Todo extends Equatable {
     required this.createdAt,
     this.dueDate,
     required this.updatedAt,
+    this.isArchived = false,
+    this.archivedAt,
+    this.estimatedPomodoros = 0,
   });
 
   Todo copyWith({
@@ -31,6 +37,9 @@ class Todo extends Equatable {
     DateTime? createdAt,
     DateTime? dueDate,
     DateTime? updatedAt,
+    bool? isArchived,
+    DateTime? archivedAt,
+    int? estimatedPomodoros,
   }) {
     return Todo(
       id: id ?? this.id,
@@ -41,7 +50,48 @@ class Todo extends Equatable {
       createdAt: createdAt ?? this.createdAt,
       dueDate: dueDate ?? this.dueDate,
       updatedAt: updatedAt ?? this.updatedAt,
+      isArchived: isArchived ?? this.isArchived,
+      archivedAt: archivedAt ?? this.archivedAt,
+      estimatedPomodoros: estimatedPomodoros ?? this.estimatedPomodoros,
     );
+  }
+
+  /// Returns true if this due date has a specific time set (not midnight).
+  bool get hasTime => dueDate != null && (dueDate!.hour != 0 || dueDate!.minute != 0);
+
+  /// Returns true if the todo is past due and not completed.
+  bool get isOverdue {
+    if (isCompleted || dueDate == null) return false;
+    final now = DateTime.now();
+
+    // If time is set, compare full datetime
+    if (hasTime) {
+      return dueDate!.isBefore(now);
+    }
+
+    // Otherwise compare dates only
+    final dueDay = DateTime(dueDate!.year, dueDate!.month, dueDate!.day);
+    final today = DateTime(now.year, now.month, now.day);
+    return dueDay.isBefore(today);
+  }
+
+  /// Returns true if the todo is due today and not completed.
+  bool get isDueToday {
+    if (isCompleted || dueDate == null) return false;
+    final now = DateTime.now();
+    final dueDay = DateTime(dueDate!.year, dueDate!.month, dueDate!.day);
+    final today = DateTime(now.year, now.month, now.day);
+    return dueDay.isAtSameMomentAs(today) && !isOverdue;
+  }
+
+  /// Returns true if the todo is due within 3 days (not overdue, not today).
+  bool get isDueSoon {
+    if (isCompleted || dueDate == null) return false;
+    final now = DateTime.now();
+    final dueDay = DateTime(dueDate!.year, dueDate!.month, dueDate!.day);
+    final today = DateTime(now.year, now.month, now.day);
+    final threeDaysFromNow = today.add(const Duration(days: 3));
+    return dueDay.isAfter(today) && !dueDay.isAfter(threeDaysFromNow);
   }
 
   @override
@@ -54,5 +104,8 @@ class Todo extends Equatable {
         createdAt,
         dueDate,
         updatedAt,
+        isArchived,
+        archivedAt,
+        estimatedPomodoros,
       ];
 }
